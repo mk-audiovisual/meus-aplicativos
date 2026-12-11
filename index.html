@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<!-- Desenvolvido por Claudinho Maceió | Crédito do desenvolvedor registrado no código -->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Todos os aplicativos da MK Audiovisual e da MA Viana num lugar só. Toque para abrir.">
+<title>Meus Aplicativos — MK Audiovisual</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #000; color: #f5f5f5; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #0a0a0a 0%, #000 30%);
+    padding: 20px 14px 28px;
+  }
+  header { text-align: center; margin: 6px auto 4px; max-width: 560px; }
+  header img { width: 96px; height: 96px; border-radius: 22px; border: 2px solid #d4af37; }
+  h1 { color: #d4af37; font-size: 26px; margin-top: 12px; letter-spacing: .5px; }
+  header p { color: #cfcfcf; font-size: 15px; line-height: 1.5; margin-top: 8px; }
+  header p b { color: #f5f5f5; }
+  #installBar { display: none; max-width: 560px; margin: 16px auto 0; text-align: center; }
+  #installBar button {
+    background: linear-gradient(135deg, #b8860b, #d4af37); color: #000;
+    border: none; border-radius: 12px; padding: 13px 22px;
+    font-size: 16px; font-weight: 700; cursor: pointer; width: 100%;
+  }
+  #installHint { display: none; max-width: 560px; margin: 16px auto 0; text-align: center;
+    color: #cfcfcf; font-size: 14px; line-height: 1.5; background: #111;
+    border: 1px solid #333; border-radius: 12px; padding: 12px 14px; }
+  main { max-width: 560px; margin: 18px auto 0; display: grid;
+    grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (min-width: 640px) { main { grid-template-columns: 1fr 1fr 1fr; max-width: 860px; } }
+  a.card {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    gap: 8px; text-decoration: none; color: #f5f5f5;
+    background: #111; border: 1px solid #2a2a2a; border-radius: 16px;
+    padding: 18px 10px 16px; min-height: 132px;
+  }
+  a.card:active { background: #1c1c1c; border-color: #d4af37; }
+  .sym {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: #000; border: 2px solid #d4af37;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; line-height: 1;
+  }
+  .card b { font-size: 15px; line-height: 1.25; color: #f5f5f5; }
+  .card span { font-size: 12.5px; line-height: 1.4; color: #bdbdbd; }
+  .card.destaque { border-color: #d4af37; background: #171204; }
+  .card.destaque b { color: #d4af37; }
+  footer { text-align: center; margin-top: 26px; padding: 14px 10px 22px;
+    font-size: 12px; color: #9a9a9a; }
+  footer b { color: #d4af37; }
+</style>
+</head>
+<body>
+<header>
+  <img src="./icons/icon-192.png" alt="MK Audiovisual">
+  <h1>Meus Aplicativos</h1>
+  <p>Todos os aplicativos da <b>MK Audiovisual</b> e da <b>MA Viana</b> num lugar só.<br>
+  Toque num aplicativo para abrir. Instale esta página na tela inicial e ela vira a sua aba de aplicativos.</p>
+</header>
+
+<div id="installBar"><button id="btnInstall" type="button">Instalar na tela inicial</button></div>
+<div id="installHint">Para instalar: toque em <b>⋮</b> (Android) ou em <b>Compartilhar</b> (iPhone) e escolha <b>“Adicionar à tela inicial”</b>.</div>
+
+<main>
+  <a class="card destaque" href="https://mk-audiovisual.github.io/" target="_blank" rel="noopener">
+    <span class="sym">📋</span><b>MK Contratos</b><span>Agenda, contratos e financeiro</span></a>
+  <a class="card destaque" href="https://mk-audiovisual.github.io/mk-captura-360/" target="_blank" rel="noopener">
+    <span class="sym">🎥</span><b>MK 360</b><span>Plataforma 360 e Totem</span></a>
+  <a class="card" href="https://mk-audiovisual.github.io/controle-de-refeicoes/" target="_blank" rel="noopener">
+    <span class="sym">🍽️</span><b>Controle de Refeições</b><span>Marmitas e pedidos</span></a>
+  <a class="card" href="https://mk-audiovisual.github.io/abastecimento/" target="_blank" rel="noopener">
+    <span class="sym">⛽</span><b>Abastecimento</b><span>Diesel e máquinas</span></a>
+  <a class="card" href="https://mk-audiovisual.github.io/controle-de-experiencia/" target="_blank" rel="noopener">
+    <span class="sym">👷</span><b>Controle de Experiência</b><span>Funcionários e EPI</span></a>
+  <a class="card" href="https://mk-audiovisual.github.io/central-uso-mk/" target="_blank" rel="noopener">
+    <span class="sym">🖥️</span><b>Central de Uso MK</b><span>Sistemas, logins e backup</span></a>
+  <a class="card" href="https://mk-audiovisual.github.io/controle-ma-viana/" target="_blank" rel="noopener">
+    <span class="sym">🏗️</span><b>Controle MA Viana</b><span>Central do Marcelo Viana</span></a>
+  <a class="card" href="https://mk-audiovisual.github.io/bota-fora-ma-viana/" target="_blank" rel="noopener">
+    <span class="sym">🚛</span><b>Bota Fora</b><span>Bota-fora MA Viana</span></a>
+  <a class="card" href="https://mk-audiovisual.github.io/proposta-ma-viana/" target="_blank" rel="noopener">
+    <span class="sym">📄</span><b>Proposta</b><span>Propostas de locação</span></a>
+  <a class="card" href="https://mk-audiovisual.github.io/pdf-ma-viana/" target="_blank" rel="noopener">
+    <span class="sym">✍️</span><b>PDF</b><span>Assinador de PDF</span></a>
+  <a class="card" href="https://mk-audiovisual.github.io/controle-de-medicao-ma-viana/" target="_blank" rel="noopener">
+    <span class="sym">📏</span><b>Medição</b><span>Controle de medição</span></a>
+  <a class="card" href="https://mk-audiovisual.github.io/bingo-2.0/" target="_blank" rel="noopener">
+    <span class="sym">🎱</span><b>MK Bingos</b><span>Bingo com cartelas</span></a>
+</main>
+
+<footer id="mk-dev-credit">Desenvolvido por <b>Claudinho Maceió</b></footer>
+
+<script>
+// Registrar o service worker (shell offline)
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+
+// Botão de instalar (discreto, some após instalar)
+(function () {
+  var bar = document.getElementById("installBar");
+  var hint = document.getElementById("installHint");
+  var btn = document.getElementById("btnInstall");
+  var deferred = null;
+  function hideAll() { bar.style.display = "none"; hint.style.display = "none"; }
+  if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
+    return; // já instalado: não mostra nada
+  }
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferred = e;
+    bar.style.display = "block";
+  });
+  window.addEventListener("appinstalled", hideAll);
+  btn.addEventListener("click", function () {
+    if (deferred) {
+      deferred.prompt();
+      deferred.userChoice.then(hideAll).catch(hideAll);
+      deferred = null;
+    } else {
+      hint.style.display = "block";
+    }
+  });
+  // Sem o evento de instalar (ex.: iPhone), mostra a dica de como instalar.
+  setTimeout(function () {
+    if (!deferred && bar.style.display !== "block") hint.style.display = "block";
+  }, 2500);
+})();
+
+// Proteção do crédito do desenvolvedor: recoloca o nome se for removido da tela
+(function () {
+  var NAME = "Claudinho Maceió";
+  function check() {
+    var f = document.getElementById("mk-dev-credit");
+    if (!f) {
+      f = document.createElement("footer");
+      f.id = "mk-dev-credit";
+      document.body.appendChild(f);
+    }
+    if (f.textContent.indexOf(NAME) === -1) {
+      f.innerHTML = "Desenvolvido por <b>" + NAME + "</b>";
+    }
+  }
+  setInterval(check, 3000);
+  check();
+})();
+</script>
+</body>
+</html>
