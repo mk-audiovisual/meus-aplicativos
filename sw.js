@@ -2,7 +2,7 @@
 // Desenvolvido por Claudinho Maceió
 // Cache-first: a página lançadora abre mesmo sem internet.
 // Os aplicativos em si abrem online (cada um numa nova aba).
-var CACHE = "meus-aplicativos-v1";
+var CACHE = "meus-aplicativos-v2";
 var ARQUIVOS = [
   "./",
   "./index.html",
@@ -11,7 +11,9 @@ var ARQUIVOS = [
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
   "./icons/icon-180.png",
-  "./icons/icon-32.png"
+  "./icons/icon-32.png",
+  "./icons/controle-de-frota.png",
+  "./icons/controle-de-ponto.png"
 ];
 
 self.addEventListener("install", function (e) {
