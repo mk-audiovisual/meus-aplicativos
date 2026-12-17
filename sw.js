@@ -2,7 +2,7 @@
 // Desenvolvido por Claudinho Maceió
 // Cache-first: a página lançadora abre mesmo sem internet.
 // Os aplicativos em si abrem online (cada um numa nova aba).
-var CACHE = "meus-aplicativos-v5";
+var CACHE = "meus-aplicativos-v6";
 var ARQUIVOS = [
   "./",
   "./index.html",
