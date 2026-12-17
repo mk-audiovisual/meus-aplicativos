@@ -2,11 +2,12 @@
 // Desenvolvido por Claudinho Maceió
 // Cache-first: a página lançadora abre mesmo sem internet.
 // Os aplicativos em si abrem online (cada um numa nova aba).
-var CACHE = "meus-aplicativos-v3";
+var CACHE = "meus-aplicativos-v4";
 var ARQUIVOS = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./tutorial-meus-aplicativos.mp4",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
