@@ -137,7 +137,7 @@ try{obs=new MutationObserver(function(){tentar()});
 #mkFacePanel[style*="display: none"],#mkFacePanel[style*="display:none"],#mkFaceToast[style*="display: none"],#mkFaceToast[style*="display:none"]{pointer-events:none!important}
 </style>
 
-<div class="topbar"><span class="selo">v8</span><button id="mkTutorialBtn" type="button">▶ Aprenda comigo</button></div>
+<div class="topbar"><span class="selo">v9</span><button id="mkTutorialBtn" type="button">▶ Aprenda comigo</button></div>
 <header>
   <img src="./icons/icon-192.png" alt="MK Audiovisual">
   <h1>Meus Aplicativos</h1>
@@ -291,10 +291,124 @@ if ("serviceWorker" in navigator) {
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&modal.classList.contains("on"))fechar();});
 })();
 </script>
-<script>/* Trava da Central: lê sistemas.travado codigo meus-aplicativos; offline usa último estado; só o administrador libera na Central */
-(function(){var SB_URL="https://pxgseazqbdsiqinrosio.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
-function mostra(){if(document.getElementById("travaCentral"))return;var d=document.createElement("div");d.id="travaCentral";d.style.cssText="position:fixed;inset:0;background:#111;color:#fff;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;font-family:sans-serif";d.innerHTML="<div style='font-size:54px'>⛔</div><b style='font-size:22px'>Sistema travado</b><span>O administrador travou o Meus Aplicativos na Central.<br>Ninguém consegue abrir até ele destravar.</span>";document.body.appendChild(d);}
-try{if(localStorage.getItem("meus-aplicativos-travado")==="1")mostra();}catch(e){}
-fetch(SB_URL+"/rest/v1/sistemas?codigo=eq.meus-aplicativos&select=travado",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}}).then(function(r){return r.json();}).then(function(a){var t=!!(a&&a[0]&&a[0].travado);try{localStorage.setItem("meus-aplicativos-travado",t?"1":"0");}catch(e){}if(t)mostra();else{var d=document.getElementById("travaCentral");if(d)d.remove();}}).catch(function(){});})();</script>
+
+<script>/* ===== TEMPO REAL v9: lista e travas da Central sem recarregar =====
+   Polling de 4s com a tela visivel + foco/visibility/pageshow/online lendo
+   a tabela sistemas. Cartao fixo ganha selo de travado e nao abre; sistema
+   novo cadastrado na Central entra como cartao novo; sistema removido da
+   Central sai. MA Viana fica bloqueado sempre, mesmo se a leitura vier
+   destravada: so o Claudinho manda destravar. Sem login/facial neste
+   lancador (como ja era). */
+(function(){
+"use strict";
+var SB_URL="https://pxgseazqbdsiqinrosio.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
+var MA_VIANA={"controle-ma-viana":1,"bota-fora-ma-viana":1,"proposta-ma-viana":1,"medicao-ma-viana":1,"pdf-ma-viana":1,"contrato-compra-venda-maquina":1};
+var ocupado=false,agendado=null;
+function $(id){return document.getElementById(id)}
+function hora(){return new Date().toLocaleTimeString("pt-BR")}
+function ind(txt,cor){
+  var el=$("mkSyncStatus");
+  if(!el){
+    el=document.createElement("span");el.id="mkSyncStatus";el.setAttribute("aria-live","polite");
+    el.style.cssText="font-size:12px;font-weight:700;color:#9a9a9a";
+    var bar=document.querySelector(".topbar");
+    if(bar)bar.appendChild(el);else document.body.appendChild(el);
+  }
+  el.textContent=txt;el.style.color=cor||"#9a9a9a";
+}
+function mostraTrava(){
+  if($("travaCentral"))return;
+  var d=document.createElement("div");d.id="travaCentral";
+  d.style.cssText="position:fixed;inset:0;background:#111;color:#fff;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;font-family:sans-serif";
+  d.innerHTML="<div style='font-size:54px'>⛔</div><b style='font-size:22px'>Sistema travado</b><span>O administrador travou o Meus Aplicativos na Central.<br>Ninguém consegue abrir até ele destravar.</span>";
+  document.body.appendChild(d);
+}
+function escondeTrava(){var d=$("travaCentral");if(d)d.remove()}
+function normLink(u){return String(u||"").replace(/\/+$/,"").toLowerCase()}
+function ehMaViana(codigo,link){
+  if(codigo&&MA_VIANA[codigo])return true;
+  var l=normLink(link);
+  return l.indexOf("ma-viana")!==-1||l.indexOf("contrato-compra-venda-maquina")!==-1;
+}
+function marcarCartao(card,travado){
+  card.dataset.travado=travado?"1":"0";
+  card.setAttribute("aria-disabled",travado?"true":"false");
+  card.style.opacity=travado?"0.55":"";
+  var selo=card.querySelector(".mk-trava-badge");
+  if(travado&&!selo){
+    selo=document.createElement("span");selo.className="mk-trava-badge";
+    selo.textContent="🔒 Travado na Central";
+    selo.style.cssText="font-size:11px;font-weight:800;color:#ffb020";
+    card.appendChild(selo);
+  }else if(!travado&&selo){selo.remove()}
+}
+document.addEventListener("click",function(e){
+  var a=e.target&&e.target.closest?e.target.closest("a.card"):null;
+  if(a&&a.dataset.travado==="1"){e.preventDefault();e.stopPropagation()}
+},true);
+function aplicarLista(rows){
+  var main=document.querySelector("main");if(!main)return;
+  var fixos={};
+  Array.prototype.forEach.call(main.querySelectorAll("a.card:not([data-codigo])"),function(card){
+    fixos[normLink(card.getAttribute("href"))]=card;
+    if(ehMaViana(null,card.getAttribute("href")))marcarCartao(card,true);
+  });
+  var vistos={};
+  (rows||[]).forEach(function(sis){
+    if(!sis||!sis.codigo||sis.codigo==="meus-aplicativos")return;
+    var travado=sis.travado===true||ehMaViana(sis.codigo,sis.link);
+    if(sis.codigo==="meus-aplicativos")return;
+    var fixo=fixos[normLink(sis.link)];
+    if(fixo){marcarCartao(fixo,travado);vistos[sis.codigo]=1;return}
+    if(!sis.link||!/^https:\/\//i.test(sis.link))return;
+    vistos[sis.codigo]=1;
+    var card=main.querySelector('a.card[data-codigo="'+sis.codigo+'"]');
+    if(!card){
+      card=document.createElement("a");card.className="card";card.target="_blank";card.rel="noopener";
+      card.dataset.codigo=sis.codigo;
+      var sym=document.createElement("span");sym.className="sym";sym.textContent="📱";
+      var nome=document.createElement("b");
+      var desc=document.createElement("span");desc.textContent="Novo na Central";
+      card.appendChild(sym);card.appendChild(nome);card.appendChild(desc);
+      main.appendChild(card);
+    }
+    card.href=sis.link;
+    card.querySelector("b").textContent=sis.nome||sis.codigo;
+    marcarCartao(card,travado);
+  });
+  Array.prototype.forEach.call(main.querySelectorAll("a.card[data-codigo]"),function(card){
+    if(!vistos[card.dataset.codigo])card.remove();
+  });
+}
+async function ciclo(){
+  if(ocupado||document.visibilityState==="hidden")return;
+  ocupado=true;
+  try{
+    var r=await fetch(SB_URL+"/rest/v1/sistemas?select=codigo,nome,link,travado&order=nome",
+      {headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},cache:"no-store"});
+    if(!r.ok)throw new Error("http "+r.status);
+    var rows=await r.json();
+    var meu=(rows||[]).filter(function(x){return x.codigo==="meus-aplicativos"})[0];
+    var travado=!!(meu&&meu.travado===true);
+    try{localStorage.setItem("meus-aplicativos-travado",travado?"1":"0")}catch(e){}
+    if(travado)mostraTrava();else escondeTrava();
+    aplicarLista(rows);
+    ind("● Sincronizado "+hora(),"#22c55e");
+  }catch(e){
+    ind("● Sem internet — tentando de novo","#f59e0b");
+  }
+  ocupado=false;
+}
+try{if(localStorage.getItem("meus-aplicativos-travado")==="1")mostraTrava();}catch(e){}
+function agora(){if(agendado)clearTimeout(agendado);agendado=setTimeout(ciclo,250)}
+setInterval(ciclo,4000);ciclo();
+window.addEventListener("focus",agora);
+window.addEventListener("pageshow",agora);
+window.addEventListener("online",agora);
+window.addEventListener("offline",function(){ind("● Sem internet — tentando de novo","#f59e0b")});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")agora()});
+})();
+</script>
+
 </body>
 </html>

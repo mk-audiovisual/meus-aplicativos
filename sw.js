@@ -2,7 +2,7 @@
 // Desenvolvido por Claudinho Maceió
 // Cache-first: a página lançadora abre mesmo sem internet.
 // Os aplicativos em si abrem online (cada um numa nova aba).
-var CACHE = "meus-aplicativos-v8";
+var CACHE = "meus-aplicativos-v9";
 var ARQUIVOS = [
   "./",
   "./index.html",
@@ -37,6 +37,20 @@ self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
   var url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return; // só o nosso site
+  if (e.request.mode === "navigate") {
+    // Pagina: rede primeiro para a versao nova aparecer na hora;
+    // cache so como reserva offline.
+    e.respondWith(
+      fetch(e.request, { cache: "no-store" }).then(function (resp) {
+        if (resp && resp.ok) {
+          var copia = resp.clone();
+          caches.open(CACHE).then(function (c) { c.put("./index.html", copia); });
+        }
+        return resp;
+      }).catch(function () { return caches.match("./index.html", { ignoreSearch: true }); })
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(function (r) {
       if (r) return r;
